@@ -10,9 +10,9 @@
   "plugins": [
     {
       "name": "claude-mem-pro",
-      "version": "13.7.0",
+      "version": "13.8.0",
       "source": "./plugin",
-      "description": "claude-mem-pro: persistent memory + configurable artifact locations + session lifecycle commands (init, session-start/update/end)"
+      "description": "claude-mem-pro: persistent memory (per-session opt-in) + configurable artifact locations + session lifecycle commands (init, session-start/update/end, mem-on/mem-off)"
     }
   ]
 }

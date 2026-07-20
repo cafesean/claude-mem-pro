@@ -1109,6 +1109,62 @@ async function main() {
       break;
     }
 
+    case 'activation': {
+      const sub = commandArgs[0];
+      const cwdFlag = process.argv.indexOf('--cwd');
+      const cwd =
+        (cwdFlag !== -1 ? process.argv[cwdFlag + 1] : undefined) ||
+        process.env.CLAUDE_PROJECT_DIR ||
+        process.cwd();
+      const activation = await import('../shared/session-activation.js');
+
+      if (sub === 'on') {
+        const { sessionId } = activation.activateSession(cwd);
+        if (!sessionId) {
+          console.log(
+            'claude-mem: could not resolve a session for this directory. Start a session here first, then run /mem-on.',
+          );
+          process.exit(0);
+        }
+        console.log(
+          `🧠 claude-mem activated for this session (${sessionId}). Capture + recall are now on.`,
+        );
+        // Best-effort immediate recall so the user sees context right after opting in.
+        try {
+          await ensureWorkerStarted(port);
+          const { contextHandler } = await import('../cli/handlers/context.js');
+          const res = await contextHandler.execute({ sessionId, cwd, platform: 'claude-code' } as never);
+          const ctx = res?.hookSpecificOutput?.additionalContext?.trim();
+          if (ctx) {
+            console.log('\n--- recalled context ---\n');
+            console.log(ctx);
+          }
+        } catch {
+          /* recall is best-effort */
+        }
+        process.exit(0);
+      }
+
+      if (sub === 'off') {
+        const { sessionId } = activation.deactivateSession(cwd);
+        console.log(
+          sessionId
+            ? `🧠 claude-mem deactivated for this session (${sessionId}).`
+            : 'claude-mem: no active session found for this directory.',
+        );
+        process.exit(0);
+      }
+
+      if (sub === 'status') {
+        console.log(`claude-mem activation mode: ${activation.getActivationMode()}`);
+        process.exit(0);
+      }
+
+      console.error('Usage: worker-service activation on|off|status [--cwd <dir>]');
+      process.exit(1);
+      break;
+    }
+
     case 'generate': {
       const dryRun = process.argv.includes('--dry-run');
       const { generateClaudeMd } = await import('../cli/claude-md-commands.js');

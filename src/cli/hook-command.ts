@@ -4,6 +4,36 @@ import { AdapterRejectedInput } from './adapters/errors.js';
 import { getEventHandler } from './handlers/index.js';
 import { HOOK_EXIT_CODES } from '../shared/hook-constants.js';
 import { logger } from '../utils/logger.js';
+import type { HookResult, NormalizedHookInput } from './types.js';
+import {
+  getActivationMode,
+  isSessionActive,
+  recordPendingSession,
+  DORMANT_HINT,
+} from '../shared/session-activation.js';
+
+/**
+ * Opt-in gate. In opt-in mode a session that has not been activated is dormant:
+ * the SessionStart ("context") event injects a one-line hint and every other
+ * event no-ops. Returns a HookResult to short-circuit the pipeline, or null to
+ * let the normal handler run.
+ */
+function resolveDormantResult(event: string, input: NormalizedHookInput): HookResult | null {
+  if (getActivationMode() === 'always') return null;
+  if (isSessionActive(input.sessionId)) return null;
+
+  if (event === 'context') {
+    const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+    recordPendingSession(input.sessionId, cwd);
+    return {
+      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: DORMANT_HINT },
+      exitCode: HOOK_EXIT_CODES.SUCCESS,
+    };
+  }
+
+  // observation / session-init / summarize / file-context / user-message: stay silent.
+  return { continue: true, suppressOutput: true, exitCode: HOOK_EXIT_CODES.SUCCESS };
+}
 
 export interface HookCommandOptions {
   skipExit?: boolean;
@@ -55,12 +85,17 @@ async function executeHookPipeline(
   adapter: ReturnType<typeof getPlatformAdapter>,
   handler: ReturnType<typeof getEventHandler>,
   platform: string,
+  event: string,
   options: HookCommandOptions
 ): Promise<number> {
   const rawInput = await readJsonFromStdin();
   const input = adapter.normalizeInput(rawInput);
-  input.platform = platform;  
-  const result = await handler.execute(input);
+  input.platform = platform;
+
+  // Opt-in gate: dormant sessions short-circuit before the real handler runs,
+  // so no context injection / observation / summarize happens (and no LLM spend).
+  const dormant = resolveDormantResult(event, input);
+  const result = dormant ?? (await handler.execute(input));
   const output = adapter.formatOutput(result);
 
   console.log(JSON.stringify(output));
@@ -79,7 +114,7 @@ export async function hookCommand(platform: string, event: string, options: Hook
   const handler = getEventHandler(event);
 
   try {
-    return await executeHookPipeline(adapter, handler, platform, options);
+    return await executeHookPipeline(adapter, handler, platform, event, options);
   } catch (error) {
     if (error instanceof AdapterRejectedInput) {
       logger.warn('HOOK', `Adapter rejected input (${error.reason}), skipping hook`);
