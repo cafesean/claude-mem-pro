@@ -25,12 +25,36 @@ run `/init` so claude-mem-pro knows where this project's artifacts are, then fal
 searching the conventional locations (`_ai/sessions`, `_context`, `CLAUDE.md`, the memory
 dir) only as a best effort.
 
+## FIRST: is this a DOMAIN question? Then invoke the domain SKILL, not this one.
+
+Skills own their domain's state. If the question is "is X built / was this done / how far did
+it get / why is X still happening" **in a domain that has a skill** (commerce-ordering,
+whatsapp, campaigns, cadra agents, boards, …), the answer belongs to that skill — invoke it
+with the Skill tool and **read the `references/*.md` it points at**. Do not grep plugin
+directories from here, and do not answer from the artifacts below instead.
+
+This skill is for CROSS-cutting recall — "when did we decide X", "have we hit this before",
+"what changed last time" — not for a domain's current state.
+
+**Why this warning exists (2026-07-26):** the domain skill WAS invoked, its SKILL.md loaded,
+and its own pointer to `references/ordering-stack.md` — which said a feature was **NOT yet
+built** — was never followed. Recall was then used as a substitute and confidently returned
+"that was built" from a session file describing an adjacent fix. Four days lost, the user
+re-explained it twice. Loading a skill is not reading it; a skill that names a reference is
+telling you the reference is required, not optional.
+
 ## Where knowledge lives (search these, in authority order)
 
 1. **CLAUDE.md** (per repo) — authoritative standing rules / architecture. Highest trust.
 2. **Memory notes** — `<memoryDir>/*.md` + `MEMORY.md` index. Durable facts, gotchas, user feedback.
 3. **Specs** — the configured `<specsDirs>` (e.g. `_context/**/_specs/**/*.md`). Designs, decisions. Check for `SUPERSEDED`/`PARKED` status — demote those.
 4. **Session files** — `<sessionsDir>/*.md`. Richest detail. Sections are self-contained: `## Architecture Issues`, `## Lessons Learned`, `## User Steering & Corrections`, `## SDK Notes`, `## Next Steps`, `## Commit Log`.
+
+⚠️ A session file answers *"what did this sitting DO"*, never *"what does the domain still
+LACK"*. It is the WRONG artifact for an is-it-built question — a sitting that fixed the same
+SYMPTOM by a different mechanism reads as "done". Route those to the domain skill (top of
+this file); if the domain has no skill, confirm in code and Jira before asserting anything,
+and remember that a decision with no ticket evaporates.
 
 Do NOT search source code or git for "what we decided/learned" — that's what these
 artifacts are for. Use code search only to confirm a pointer the artifacts gave you.
