@@ -28,12 +28,30 @@ dir) only as a best effort.
 ## Where knowledge lives (search these, in authority order)
 
 1. **CLAUDE.md** (per repo) — authoritative standing rules / architecture. Highest trust.
-2. **Memory notes** — `<memoryDir>/*.md` + `MEMORY.md` index. Durable facts, gotchas, user feedback.
-3. **Specs** — the configured `<specsDirs>` (e.g. `_context/**/_specs/**/*.md`). Designs, decisions. Check for `SUPERSEDED`/`PARKED` status — demote those.
-4. **Session files** — `<sessionsDir>/*.md`. Richest detail. Sections are self-contained: `## Architecture Issues`, `## Lessons Learned`, `## User Steering & Corrections`, `## SDK Notes`, `## Next Steps`, `## Commit Log`.
+2. **Domain SKILL references** — `~/.claude/plugins/**/skills/*/SKILL.md` + `references/*.md`, and the canonical
+   checkouts they are built from (`/Volumes/HD/code/monorepo/{plugins,yobo-plugins,cadra-plugins}/`,
+   `/Volumes/HD/code/ai/plugins/`). **THE authority on what is BUILT vs DECIDED-BUT-NOT-BUILT** — several carry an
+   explicit state-of-the-world table. Search these FIRST for any "is X done / was X built / why is X still
+   happening" question.
+3. **Memory notes** — `<memoryDir>/*.md` + `MEMORY.md` index. Durable facts, gotchas, user feedback.
+4. **Specs** — the configured `<specsDirs>` (e.g. `_context/**/_specs/**/*.md`). Designs, decisions. Check for `SUPERSEDED`/`PARKED` status — demote those.
+5. **Session files** — `<sessionsDir>/*.md`. Richest detail. Sections are self-contained: `## Architecture Issues`, `## Lessons Learned`, `## User Steering & Corrections`, `## SDK Notes`, `## Next Steps`, `## Commit Log`.
+6. **Jira** — the only place with a real STATUS FIELD. A decision with no ticket evaporates; if the artifacts
+   say "decided" and no ticket exists, treat it as **NOT BUILT** until code proves otherwise.
+
+⚠️ **A session file answers "what did this sitting DO", never "what does the domain still LACK".** Ranking a
+session file above a skill reference is the #1 recall failure: a sitting that fixed the same SYMPTOM by a
+different mechanism reads as "done". Real cost, 2026-07-26: session breakpoints sat unbuilt for 4 days while
+`yobo:commerce-ordering` plainly said "NOT yet built", because recall stopped at the session files that
+described the adjacent idle-expiry fix — and the user had to re-explain it twice.
+
+**Answering "is X done" — required order:** domain skill reference → Jira status → code/git confirmation →
+only then session files for narrative detail. Never assert "built" or "missing" from prose alone; name the
+commit or the absent symbol.
 
 Do NOT search source code or git for "what we decided/learned" — that's what these
-artifacts are for. Use code search only to confirm a pointer the artifacts gave you.
+artifacts are for. Use code search only to CONFIRM a pointer the artifacts gave you (and for an
+is-it-built question, that confirmation is mandatory, not optional).
 
 ## Procedure
 
@@ -42,6 +60,9 @@ artifacts are for. Use code search only to confirm a pointer the artifacts gave 
 
 2. **Scan, ranked by authority + recency.** Grep the resolved corpus for the keywords:
    - `rg -l "<keywords>" <sessionsDir> <specsDirs...> <repo>/CLAUDE.md` (+ the memory dir)
+   - **and the skill corpus, which is NOT under those paths:**
+     `rg -l "<keywords>" ~/.claude/plugins/cache/*/*/*/skills /Volumes/HD/code/monorepo/{plugins,yobo-plugins,cadra-plugins} /Volumes/HD/code/ai/plugins`
+     For an is-it-built question run this FIRST and read any `STATE OF THE WORLD` / status table it hits.
    - Session files are date-prefixed (`YYYY-MM-DD-[tag]-desc.md`) — prefer recent.
    - Frontmatter `topics:` / `tags:` in session files = strong topic signal.
 
