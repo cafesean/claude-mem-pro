@@ -3,6 +3,8 @@ import { Database } from 'bun:sqlite';
 import { renderMutationDigest, topicOf } from '../../../src/services/context/MutationDigest.js';
 import { MutationStore } from '../../../src/services/sqlite/MutationStore.js';
 
+const HOME_DIR = '/home/u';
+const ROOT = '/Volumes/disk/code/monorepo';
 const NOW = Date.parse('2026-06-02T00:00:00Z');
 const t = (iso: string) => Date.parse(iso);
 
@@ -15,7 +17,7 @@ function seed(): Database {
   for (let i = 0; i < 12; i++) {
     store.insert({
       toolName: 'Edit',
-      target: `/Volumes/HD/code/monorepo/yobo/.claude/worktrees/klaviyo-sync-orchestration/src/file${i}.ts`,
+      target: `${ROOT}/yobo/.claude/worktrees/klaviyo-sync-orchestration/src/file${i}.ts`,
       verb: 'edit',
       project: 'monorepo',
       contentSessionId: A,
@@ -26,25 +28,25 @@ function seed(): Database {
 
   // Session B — small spec-doc session, same day
   const B = 'sess-b';
-  store.insert({ toolName: 'Edit', target: '/Volumes/HD/code/monorepo/_context/yobo-merchant/_specs/p26-backoffice-connectors/specs.md', verb: 'edit', project: 'monorepo', contentSessionId: B, createdAtEpoch: t('2026-06-01T14:00:00Z') });
-  store.insert({ toolName: 'Write', target: '/Volumes/HD/code/monorepo/_context/yobo-merchant/_specs/p26-backoffice-connectors/implementation.md', verb: 'write', project: 'monorepo', contentSessionId: B, createdAtEpoch: t('2026-06-01T14:05:00Z') });
+  store.insert({ toolName: 'Edit', target: `${ROOT}/_context/yobo-merchant/_specs/p26-backoffice-connectors/specs.md`, verb: 'edit', project: 'monorepo', contentSessionId: B, createdAtEpoch: t('2026-06-01T14:00:00Z') });
+  store.insert({ toolName: 'Write', target: `${ROOT}/_context/yobo-merchant/_specs/p26-backoffice-connectors/implementation.md`, verb: 'write', project: 'monorepo', contentSessionId: B, createdAtEpoch: t('2026-06-01T14:05:00Z') });
 
   // Session C — earlier day, cadra-web
   const C = 'sess-c';
-  store.insert({ toolName: 'Edit', target: '/Volumes/HD/code/monorepo/cadra-web/src/a.ts', verb: 'edit', project: 'monorepo', contentSessionId: C, createdAtEpoch: t('2026-05-30T09:00:00Z') });
+  store.insert({ toolName: 'Edit', target: `${ROOT}/cadra-web/src/a.ts`, verb: 'edit', project: 'monorepo', contentSessionId: C, createdAtEpoch: t('2026-05-30T09:00:00Z') });
 
   // Old row outside a 7-day window from NOW (should be filtered by windowDays)
-  store.insert({ toolName: 'Edit', target: '/Volumes/HD/code/monorepo/cadra-web/src/old.ts', verb: 'edit', project: 'monorepo', contentSessionId: 'sess-old', createdAtEpoch: t('2026-05-01T09:00:00Z') });
+  store.insert({ toolName: 'Edit', target: `${ROOT}/cadra-web/src/old.ts`, verb: 'edit', project: 'monorepo', contentSessionId: 'sess-old', createdAtEpoch: t('2026-05-01T09:00:00Z') });
 
   return db;
 }
 
 describe('topicOf', () => {
   it('extracts worktree, spec, skill and repo topics', () => {
-    expect(topicOf('/Volumes/HD/code/monorepo/yobo/.claude/worktrees/klaviyo-sync-orchestration/src/x.ts')).toBe('yobo/klaviyo-sync-orchestration');
-    expect(topicOf('/Volumes/HD/code/monorepo/_context/y/_specs/p26-backoffice-connectors/specs.md')).toBe('_specs/p26-backoffice-connectors');
-    expect(topicOf('/Volumes/General/seanliao/.claude/skills/health-check/SKILL.md')).toBe('.claude/health-check');
-    expect(topicOf('/Volumes/HD/code/monorepo/cadra-web/src/a.ts')).toBe('cadra-web');
+    expect(topicOf(`${ROOT}/yobo/.claude/worktrees/klaviyo-sync-orchestration/src/x.ts`)).toBe('yobo/klaviyo-sync-orchestration');
+    expect(topicOf(`${ROOT}/_context/y/_specs/p26-backoffice-connectors/specs.md`)).toBe('_specs/p26-backoffice-connectors');
+    expect(topicOf(`${HOME_DIR}/.claude/skills/health-check/SKILL.md`)).toBe('.claude/health-check');
+    expect(topicOf(`${ROOT}/cadra-web/src/a.ts`)).toBe('cadra-web');
     expect(topicOf('feat: a commit message')).toBe('');
     expect(topicOf(null)).toBe('');
   });

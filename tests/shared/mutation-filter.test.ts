@@ -3,7 +3,7 @@ import { classifyToolCall } from '../../src/shared/mutation-filter.js';
 
 describe('classifyToolCall — local file writes', () => {
   it('captures a write to a repo source file', () => {
-    expect(classifyToolCall({ toolName: 'Write', input: { file_path: '/Volumes/HD/code/monorepo/cadra-web/src/feature.ts' } })).toBe('capture');
+    expect(classifyToolCall({ toolName: 'Write', input: { file_path: '/home/u/code/monorepo/cadra-web/src/feature.ts' } })).toBe('capture');
     expect(classifyToolCall({ toolName: 'Edit', input: { file_path: '/repo/src/x.ts' } })).toBe('capture');
   });
 

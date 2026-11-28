@@ -2,7 +2,6 @@
 
 - **Date:** 2026-05-31
 - **Status:** APPROVED (design)
-- **Author:** Sean Liao + Claude
 - **Scope (approved):** Full parity minus the real-time observation feed. Bundled `hermes/` directory + `install.sh` packaging.
 - **Related:** mirrors the existing `openclaw/` integration; session `sessions/2026-05-31-2140-mem-pro-readme-redo.md`.
 

@@ -1,7 +1,7 @@
 # Design: Configurable Artifact Locations + Relocated Session Commands
 
 **Date:** 2026-06-03
-**Repo:** claude-mem fork (`/Volumes/HD/code/ai/claude-mem`), plugin `claude-mem-pro`
+**Repo:** claude-mem fork (`<private-repo>`), plugin `claude-mem-pro`
 **Branch:** `feature/artifact-config-session-commands`
 **Status:** Approved (brainstorming) — pending implementation plan
 
@@ -12,7 +12,7 @@ memory notes. But the paths to those artifacts are **hardcoded** across the plug
 
 - Session-writing commands (`session-start`, `session-update`, `session-end`) live in a
   *different* plugin (`dev-workflow`, jetdevs marketplace) and bake in monorepo-specific
-  assumptions: the absolute path `/Volumes/HD/code/monorepo/_ai/` and a fixed project-tag
+  assumptions: the absolute path `<private-repo>/_ai/` and a fixed project-tag
   list (`[cadra-web]`, `[yobo]`, …).
 - The `recall`, `timeline-report`, `training`, and `weekly-digests` skills hardcode
   `_ai/sessions`, `_context`, `docs/superpowers/specs`, and
@@ -117,7 +117,7 @@ CommonJS `.cjs` (matches the other plugin scripts: `mcp-server.cjs`,
 
 - Ported from `dev-workflow/commands/`, preserving the RAG structure, YAML frontmatter,
   and section conventions (the valuable part).
-- Remove the hardcoded `/Volumes/HD/code/monorepo/_ai/` path and the fixed project-tag
+- Remove the hardcoded `<private-repo>/_ai/` path and the fixed project-tag
   list.
 - At the top, run `artifact-paths.cjs get`. **If `configured == false` → stop and route
   the user into `/init`** (offer to run it), then re-read once configured. No file is
@@ -137,7 +137,7 @@ the *paths* become resolver-driven. If unconfigured, these skills tell the user 
 ### 5. dev-workflow deletion (jetdevs plugins repo)
 
 - Delete `commands/session-start.md`, `session-update.md`, `session-end.md` from
-  `/Volumes/HD/code/monorepo/plugins/dev-workflow/`.
+  `<private-repo>/plugins/dev-workflow/`.
 - Grep the jetdevs plugins repo for references to these commands (agents, other skills,
   feature-lifecycle) and repoint them to the claude-mem-pro equivalents.
 - Bump `dev-workflow` plugin version + marketplace version.
@@ -174,11 +174,11 @@ the *paths* become resolver-driven. If unconfigured, these skills tell the user 
 
 ## Repos & workflow
 
-- **claude-mem fork** (`/Volumes/HD/code/ai/claude-mem`): branch
+- **claude-mem fork** (`<private-repo>`): branch
   `feature/artifact-config-session-commands` off `develop`; bump
   `plugin/.claude-plugin/plugin.json`. Flow feature → develop → main. **Never push
   upstream (thedotmack).**
-- **jetdevs plugins** (`/Volumes/HD/code/monorepo/plugins`): the deletion + dev-workflow
+- **jetdevs plugins** (`<private-repo>/plugins`): the deletion + dev-workflow
   version bump.
 - Commit locally only; **no push / no merge unless explicitly asked.**
 
